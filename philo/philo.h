@@ -6,27 +6,29 @@
 /*   By: gdosch <gdosch@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/03/06 13:34:54 by gdosch            #+#    #+#             */
-/*   Updated: 2025/05/26 15:52:56 by gdosch           ###   ########.fr       */
+/*   Updated: 2026/05/14 20:55:03 by gdosch           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #ifndef PHILO_H
 # define PHILO_H
 
+// Include(s)
 # include <limits.h>
 # include <pthread.h>
-# include <stdbool.h>
 # include <stdlib.h>
 # include <stdio.h>
 # include <unistd.h>
 # include <sys/time.h>
 
+// Define(s)
 # define DEBUG_MODE 0
 
+// Typedef(s)
 typedef pthread_mutex_t	t_mutex;
-
 typedef struct s_data	t_data;
 
+// structure(s)
 typedef struct s_fork
 {
 	int			id;
@@ -41,7 +43,7 @@ typedef struct s_philo
 	t_fork		*second_fork;
 	long		last_meal_time;
 	long		meal_ct;
-	bool		is_full;
+	long		is_full;
 	t_mutex		mutex;
 	t_data		*data;
 }	t_philo;
@@ -55,9 +57,9 @@ struct s_data
 	long		think_time;
 	long		max_meals;
 	long		start_time;
-	bool		end_sim;
-	bool		all_threads_ready;
-	bool		mutex_init;
+	long		end_sim;
+	long		all_threads_ready;
+	long		mutex_init;
 	pthread_t	monitor;
 	t_mutex		state_mutex;
 	t_mutex		write_mutex;
@@ -65,6 +67,7 @@ struct s_data
 	t_philo		*philo;
 };
 
+// enum(s)
 typedef enum e_philo_state
 {
 	TAKING_FIRST_FORK,
@@ -81,20 +84,24 @@ typedef enum e_time_code
 	MICROSECOND
 }	t_tc;
 
+// sim.c
 int		ft_sim(t_data *data);
+
+// monitor.c
 void	*ft_monitor(void *data);
 void	ft_write_state(t_ps state, t_philo *philo);
 
-void	ft_set_bool(t_mutex *mutex, bool *dest, bool value);
-bool	ft_get_bool(t_mutex *mutex, bool *value);
-void	ft_set_long(t_mutex *mutex, long *dest, long value);
-long	ft_get_long(t_mutex *mutex, long *value);
-bool	ft_sim_is_over(t_data *data);
+// mutex.c
+void	ft_mutexes_destroy(int n, t_data *data);
+void	ft_mutex_set(t_mutex *mutex, long *dest, long value);
+long	ft_mutex_get(t_mutex *mutex, long *value);
+long	ft_sim_is_over(t_data *data);
 
-void	ft_destroy_mutexes(int n, t_data *data);
-void	ft_cleanup(t_data *data);
+// utils.c
+long	ft_atol_s(const char *nptr);
 void	ft_error(const char *err_msg);
 long	ft_get_time(t_tc time_code, t_data *data);
-long	ft_atol_p(const char *nptr);
+void	ft_usleep(long sleep_time, t_data *data);
+void	ft_cleanup(t_data *data);
 
 #endif

@@ -6,7 +6,7 @@
 /*   By: gdosch <gdosch@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/03/06 13:34:45 by gdosch            #+#    #+#             */
-/*   Updated: 2025/05/26 15:56:21 by gdosch           ###   ########.fr       */
+/*   Updated: 2026/05/14 20:54:58 by gdosch           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,12 +14,12 @@
 
 static int	ft_parse_input(t_data *data, char *argv[])
 {
-	data->philo_nbr = ft_atol_p(argv[1]);
-	data->time_to_die = ft_atol_p(argv[2]) * 1e3;
-	data->time_to_eat = ft_atol_p(argv[3]) * 1e3;
-	data->time_to_sleep = ft_atol_p(argv[4]) * 1e3;
+	data->philo_nbr = ft_atol_s(argv[1]);
+	data->time_to_die = ft_atol_s(argv[2]) * 1e3;
+	data->time_to_eat = ft_atol_s(argv[3]) * 1e3;
+	data->time_to_sleep = ft_atol_s(argv[4]) * 1e3;
 	if (argv[5])
-		data->max_meals = ft_atol_p(argv[5]);
+		data->max_meals = ft_atol_s(argv[5]);
 	if (data->philo_nbr < 0 || data->time_to_die < 0 || data->time_to_eat < 0
 		|| data->time_to_sleep < 0 || data->max_meals < 0)
 	{
@@ -64,14 +64,14 @@ static int	ft_init_philos(t_data *data)
 		data->philo[i] = (t_philo){.id = i, .data = data};
 		if (pthread_mutex_init(&data->fork[i].mutex, NULL))
 		{
-			ft_destroy_mutexes(i, data);
+			ft_mutexes_destroy(i, data);
 			perror("philo: mutex init failed");
 			return (1);
 		}
 		if (pthread_mutex_init(&data->philo[i].mutex, NULL))
 		{
 			pthread_mutex_destroy(&data->fork[i].mutex);
-			ft_destroy_mutexes(i, data);
+			ft_mutexes_destroy(i, data);
 			perror("philo: mutex init failed");
 			return (1);
 		}
@@ -102,7 +102,7 @@ static int	ft_init_data(t_data *data)
 	}
 	if (ft_init_philos(data))
 		return (1);
-	data->mutex_init = true;
+	data->mutex_init = 1;
 	return (0);
 }
 
