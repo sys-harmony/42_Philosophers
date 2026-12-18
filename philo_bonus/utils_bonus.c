@@ -85,7 +85,7 @@ void	ft_usleep(long sleep_time, t_data *data)
 void	ft_cleanup(t_data *data)
 {
 	if (data->sem_init)
-		ft_remove_all_sems(data->philo_nbr, data);
+		ft_close_all_sems(data->philo_nbr, data);
 	if (data->philo)
 		free(data->philo);
 	if (data->pid)

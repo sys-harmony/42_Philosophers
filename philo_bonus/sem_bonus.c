@@ -22,25 +22,26 @@ char	*ft_sem_name(int id)
 	return (name);
 }
 
-void	ft_remove_sem(sem_t *sem, const char *sem_name)
+/* Their names went as soon as they were open: closing them is enough. */
+void	ft_close_all_sems(int n, t_data *data)
 {
-	if (sem && sem != SEM_FAILED)
-		sem_close(sem);
-	sem_unlink(sem_name);
-}
+	sem_t	*sems[5];
+	int		i;
 
-void	ft_remove_all_sems(int n, t_data *data)
-{
-	int	i;
-
+	sems[0] = data->forks_sem;
+	sems[1] = data->diners_sem;
+	sems[2] = data->write_sem;
+	sems[3] = data->done_sem;
+	sems[4] = data->stop_sem;
+	i = -1;
+	while (++i < 5)
+	{
+		if (sems[i] && sems[i] != SEM_FAILED)
+			sem_close(sems[i]);
+	}
 	i = -1;
 	while (++i < n)
-		ft_remove_sem(data->philo[i].lock_sem, ft_sem_name(i));
-	ft_remove_sem(data->forks_sem, "/philo_forks");
-	ft_remove_sem(data->diners_sem, "/philo_diners");
-	ft_remove_sem(data->write_sem, "/philo_write");
-	ft_remove_sem(data->done_sem, "/philo_done");
-	ft_remove_sem(data->stop_sem, "/philo_stop");
+		sem_close(data->philo[i].lock_sem);
 }
 
 void	ft_sem_set(sem_t *sem, long *dest, long value)

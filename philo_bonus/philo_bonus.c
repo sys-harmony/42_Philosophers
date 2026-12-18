@@ -55,7 +55,7 @@ static int	ft_sem_init(t_data *data)
 		|| data->done_sem == SEM_FAILED
 		|| data->stop_sem == SEM_FAILED)
 	{
-		ft_remove_all_sems(0, data);
+		ft_close_all_sems(0, data);
 		return (ft_error("philo_bonus: sem_open failed\n", 1));
 	}
 	return (0);
@@ -72,7 +72,7 @@ static int	ft_philo_init(t_data *data)
 		data->philo[i].lock_sem = ft_sem_open(ft_sem_name(i), 1);
 		if (data->philo[i].lock_sem == SEM_FAILED)
 		{
-			ft_remove_all_sems(i, data);
+			ft_close_all_sems(i, data);
 			return (ft_error("philo_bonus: sem_open failed\n", 1));
 		}
 	}
