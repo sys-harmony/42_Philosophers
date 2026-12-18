@@ -97,3 +97,4 @@ AI tools were used for generating ideas for documentation layout, reviewing the 
 - Formatting the README and structuring the documentation to comply with subject requirements.
 - Reviewing performance updates and writing concise, normalized git commit messages.
 - Providing brief explanations of standard functions such as `gettimeofday`, `pthread_mutex_init`, and `sem_open`.
+- After the evaluation, in the bonus and in `ft_atol_s`: analysing the failures found by codexion-fairy, measuring them over repeated runs, and drafting the *After evaluation* section above.
