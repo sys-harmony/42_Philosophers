@@ -82,8 +82,10 @@ int		ft_sim(t_data *data);
 
 // monitor_bonus.c
 void	*ft_monitor(void *data);
-void	ft_write_state(t_ps state, t_philo *philo);
 void	ft_abort(t_data *data);
+
+// write_bonus.c
+void	ft_write_state(t_ps state, t_philo *philo);
 
 // sem_bonus.c
 char	*ft_sem_name(int id);

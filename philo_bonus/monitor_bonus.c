@@ -18,59 +18,6 @@ void	ft_abort(t_data *data)
 	exit(EXIT_FAILURE);
 }
 
-static long	ft_elapsed_time(t_philo *philo)
-{
-	const long	current_time = ft_get_time(MS);
-
-	if (current_time < 0)
-		ft_abort(philo->data);
-	return (current_time - philo->data->start_time);
-}
-
-static void	ft_write_state_debug(t_ps state, t_philo *philo)
-{
-	if (state == TAKING_FIRST_FORK)
-		printf("%6ld | Philo No.%d (ID %d) has taken the 1st fork\n",
-			ft_elapsed_time(philo), philo->id + 1, philo->id);
-	else if (state == TAKING_SECOND_FORK_AND_EATING)
-		printf("%6ld | Philo No.%d (ID %d) has taken the 2nd fork\n"
-			"%6ld | Philo No.%d (ID %d) is eating meal No.%ld\n",
-			ft_elapsed_time(philo), philo->id + 1, philo->id,
-			ft_elapsed_time(philo), philo->id + 1, philo->id,
-			philo->meal_ct + 1);
-	else if (state == SLEEPING)
-		printf("%6ld | Philo No.%d (ID %d) is sleeping\n",
-			ft_elapsed_time(philo), philo->id + 1, philo->id);
-	else if (state == THINKING)
-		printf("%6ld | Philo No.%d (ID %d) is thinking\n",
-			ft_elapsed_time(philo), philo->id + 1, philo->id);
-	else if (state == DIED)
-		printf("%6ld | Philo No.%d (ID %d) died\n",
-			ft_elapsed_time(philo), philo->id + 1, philo->id);
-}
-
-void	ft_write_state(t_ps state, t_philo *philo)
-{
-	sem_wait(philo->data->write_sem);
-	if (DEBUG_MODE)
-		ft_write_state_debug(state, philo);
-	else if (state == TAKING_FIRST_FORK)
-		printf("%ld %d has taken a fork\n",
-			ft_elapsed_time(philo), philo->id + 1);
-	else if (state == TAKING_SECOND_FORK_AND_EATING)
-		printf("%ld %d has taken a fork\n" "%ld %d is eating\n",
-			ft_elapsed_time(philo), philo->id + 1,
-			ft_elapsed_time(philo), philo->id + 1);
-	else if (state == SLEEPING)
-		printf("%ld %d is sleeping\n", ft_elapsed_time(philo), philo->id + 1);
-	else if (state == THINKING)
-		printf("%ld %d is thinking\n", ft_elapsed_time(philo), philo->id + 1);
-	else if (state == DIED)
-		printf("%ld %d died\n", ft_elapsed_time(philo), philo->id + 1);
-	if (state != DIED)
-		sem_post(philo->data->write_sem);
-}
-
 /* The philosopher's lock is held from the check to the death line: they
  * cannot start eating in between, then be declared dead. */
 void	*ft_monitor(void *arg)
