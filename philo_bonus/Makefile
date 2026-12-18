@@ -18,7 +18,8 @@ SRC =			monitor_bonus.c \
 				philo_bonus.c \
 				sem_bonus.c \
 				sim_bonus.c \
-				utils_bonus.c
+				utils_bonus.c \
+				write_bonus.c
 
 OBJ =			$(SRC:.c=.o)
 HEADER =		philo_bonus.h

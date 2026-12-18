@@ -12,27 +12,28 @@
 
 #include "philo_bonus.h"
 
+/* A number from 0 to INT_MAX, -1 otherwise: with no digit or past INT_MAX,
+ * "" and 2^64 + 10 cannot pass for 0 and 10. */
 long	ft_atol_s(const char *nptr)
 {
-	unsigned long long	res;
+	long	res;
 
 	res = 0;
 	while ((*nptr >= '\t' && *nptr <= '\r') || *nptr == ' ')
 		nptr++;
-	if (*nptr == '-')
-		return (-1);
 	if (*nptr == '+')
 		nptr++;
+	if (*nptr < '0' || *nptr > '9')
+		return (-1);
 	while (*nptr >= '0' && *nptr <= '9')
 	{
-		res = res * 10 + *nptr - '0';
-		if ((res > (unsigned long long)LONG_MAX))
+		res = res * 10 + *nptr++ - '0';
+		if (res > INT_MAX)
 			return (-1);
-		nptr++;
 	}
-	if (*nptr && (*nptr < '0' || *nptr > '9'))
+	if (*nptr)
 		return (-1);
-	return ((long)res);
+	return (res);
 }
 
 int	ft_error(const char *err_msg, int exit_code)
