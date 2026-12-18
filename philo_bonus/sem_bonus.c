@@ -49,3 +49,15 @@ void	ft_sem_set(sem_t *sem, long *dest, long value)
 	*dest = value;
 	sem_post(sem);
 }
+
+/* Unlinked as soon as it is open: the processes forked later share it all the
+ * same, and no name is left in /dev/shm, even when the program is killed. */
+sem_t	*ft_sem_open(const char *name, unsigned int value)
+{
+	sem_t	*sem;
+
+	sem_unlink(name);
+	sem = sem_open(name, O_CREAT, 0644, value);
+	sem_unlink(name);
+	return (sem);
+}

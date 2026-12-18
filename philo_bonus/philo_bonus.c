@@ -44,16 +44,11 @@ static int	ft_sem_init(t_data *data)
 	const int	single_philo = (data->philo_nbr == 1);
 	const int	diners_nbr = data->philo_nbr / 2 + single_philo;
 
-	sem_unlink("/philo_forks");
-	sem_unlink("/philo_diners");
-	sem_unlink("/philo_write");
-	sem_unlink("/philo_done");
-	sem_unlink("/philo_stop");
-	data->forks_sem = sem_open("/philo_forks", O_CREAT, 0644, data->philo_nbr);
-	data->diners_sem = sem_open("/philo_diners", O_CREAT, 0644, diners_nbr);
-	data->write_sem = sem_open("/philo_write", O_CREAT, 0644, 1);
-	data->done_sem = sem_open("/philo_done", O_CREAT, 0644, 0);
-	data->stop_sem = sem_open("/philo_stop", O_CREAT, 0644, 0);
+	data->forks_sem = ft_sem_open("/philo_forks", data->philo_nbr);
+	data->diners_sem = ft_sem_open("/philo_diners", diners_nbr);
+	data->write_sem = ft_sem_open("/philo_write", 1);
+	data->done_sem = ft_sem_open("/philo_done", 0);
+	data->stop_sem = ft_sem_open("/philo_stop", 0);
 	if (data->forks_sem == SEM_FAILED
 		|| data->diners_sem == SEM_FAILED
 		|| data->write_sem == SEM_FAILED
@@ -68,16 +63,13 @@ static int	ft_sem_init(t_data *data)
 
 static int	ft_philo_init(t_data *data)
 {
-	char	*name;
 	int		i;
 
 	i = -1;
 	while (++i < data->philo_nbr)
 	{
 		data->philo[i] = (t_philo){.id = i, .data = data};
-		name = ft_sem_name(i);
-		sem_unlink(name);
-		data->philo[i].lock_sem = sem_open(name, O_CREAT, 0644, 1);
+		data->philo[i].lock_sem = ft_sem_open(ft_sem_name(i), 1);
 		if (data->philo[i].lock_sem == SEM_FAILED)
 		{
 			ft_remove_all_sems(i, data);
