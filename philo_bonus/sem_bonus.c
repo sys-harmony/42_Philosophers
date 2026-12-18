@@ -49,13 +49,3 @@ void	ft_sem_set(sem_t *sem, long *dest, long value)
 	*dest = value;
 	sem_post(sem);
 }
-
-long	ft_sem_get(sem_t *sem, long *value)
-{
-	long	ret;
-
-	sem_wait(sem);
-	ret = *value;
-	sem_post(sem);
-	return (ret);
-}

@@ -90,7 +90,6 @@ char	*ft_sem_name(int id);
 void	ft_remove_sem(sem_t *sem, const char *sem_name);
 void	ft_remove_all_sems(int n, t_data *data);
 void	ft_sem_set(sem_t *sem, long *dest, long value);
-long	ft_sem_get(sem_t *sem, long *value);
 
 // utils_bonus.c
 long	ft_atol_s(const char *nptr);

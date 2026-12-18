@@ -71,26 +71,28 @@ void	ft_write_state(t_ps state, t_philo *philo)
 		sem_post(philo->data->write_sem);
 }
 
+/* The philosopher's lock is held from the check to the death line: they
+ * cannot start eating in between, then be declared dead. */
 void	*ft_monitor(void *arg)
 {
 	t_philo	*philo;
 	t_data	*d;
 	long	current_time;
-	long	last_meal_time;
 
 	philo = (t_philo *)arg;
 	d = philo->data;
 	while (1)
 	{
-		last_meal_time = ft_sem_get(philo->lock_sem, &philo->last_meal_time);
+		sem_wait(philo->lock_sem);
 		current_time = ft_get_time(MS);
 		if (current_time < 0)
 			ft_abort(d);
-		if (current_time - last_meal_time >= d->time_to_die / 1e3)
+		if (current_time - philo->last_meal_time >= d->time_to_die / 1e3)
 		{
 			ft_write_state(DIED, philo);
 			ft_abort(d);
 		}
+		sem_post(philo->lock_sem);
 		usleep(750);
 	}
 	return (NULL);
