@@ -58,6 +58,33 @@ Both programs take the exact same arguments:
 ./philo_bonus 5 800 200 200 7
 ```
 
+## After evaluation
+
+The graded version is tagged [`v1.0-graded`](https://github.com/sys-harmony/42_Philosophers/tree/v1.0-graded). Afterwards, I ran my own tester, [codexion-fairy](https://github.com/sys-harmony/codexion-fairy), on it. Its ladder of harder and harder tables found what the evaluation had not: in a terminal, the bonus did not survive `./philo_bonus 200 410 200 200 3`, that is 200 philosophers with a 10 ms margin.
+
+**What was wrong.** Over 15 runs in a terminal, a philosopher died in 12:
+
+- **A race in the monitor**, in 2 of them. The monitor read the time of the last meal, then compared it with the clock. In between, the philosopher could start eating: the log showed `418 31 is eating`, then `420 31 died`.
+- **Forks scattered among too many diners**, in the other 10. A semaphore let up to n − 1 philosophers reach for the forks: many held one fork and waited for a second, and the hungriest could not eat in time.
+
+Three smaller issues came up on the way:
+
+- Through a pipe (`| cat`, `> file`), most of the log was lost: `printf` keeps its output in a buffer, which a process killed with `SIGKILL` never writes (6 lines out of 17 got through).
+- A program killed before its cleanup left its named semaphores in `/dev/shm`.
+- `ft_atol_s` took an empty argument for 0, and wrapped 2⁶⁴ + 10 around to 10.
+
+**What changed**, one commit each:
+
+- The monitor holds the philosopher's lock from the check to the death line.
+- At most n / 2 philosophers reach for the forks, so each one who does gets both.
+- Each change of state is printed with a single `write`, both lines at once when a meal starts.
+- Each semaphore is unlinked as soon as it is open: the forked processes keep it, and nothing is left in `/dev/shm`.
+- `ft_atol_s` requires a digit and refuses anything past `INT_MAX`, in both parts.
+
+A common start for all processes, once they are forked, was tried too: it made things worse (a death in 15 runs out of 15), so it was left out.
+
+**Result.** The same 15 runs in a terminal: no death, against 12 before. codexion-fairy now passes all of its 142 tests and 6 Valgrind runs, on both parts, and no longer warns about the pipe, `/dev/shm`, or empty and oversized arguments.
+
 ## Resources
 
 * [POSIX Threads Programming (pthreads)](https://computing.llnl.gov/tutorials/pthreads/)
