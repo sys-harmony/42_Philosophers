@@ -36,10 +36,13 @@ static int	ft_parse_input(t_data *data, char *argv[])
 	return (0);
 }
 
+/* At most n / 2 diners reach for the forks, each sure to get two: with more,
+ * many hold one fork and wait for a second. Alone, one diner, to take the
+ * only fork. */
 static int	ft_sem_init(t_data *data)
 {
 	const int	single_philo = (data->philo_nbr == 1);
-	const int	diners_nbr = data->philo_nbr - !single_philo;
+	const int	diners_nbr = data->philo_nbr / 2 + single_philo;
 
 	sem_unlink("/philo_forks");
 	sem_unlink("/philo_diners");
