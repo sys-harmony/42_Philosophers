@@ -85,6 +85,20 @@ A common start for all processes, once they are forked, was tried too: it made t
 
 **Result.** The same 15 runs in a terminal: no death, against 12 before. codexion-fairy now passes all of its 142 tests and 6 Valgrind runs, on both parts, and no longer warns about the pipe, `/dev/shm`, or empty and oversized arguments.
 
+### Second round: the mandatory part
+
+That version passed, so I made the tester stricter. codexion-fairy then found five more errors in it, still after the evaluation, and all of them in the mandatory part:
+
+- **A table that starves**: with `./philo 3 650 200 60 5`, someone always died, despite a margin of 50 ms. Philosophers thought for a third of their spare time: with a short sleep, they were back at the forks before their neighbours had eaten. They now think for half of it.
+- **Margin lost at every round**: at an even table, that same time to think is useless once the sleep is as long as the meal. It cost 3 ms of the 10 ms of margin of `4 410 200 200`. It is gone.
+- **The race in the monitor**, as in the bonus: a philosopher could start eating between the check and the death line. It hardly ever shows on its own, so the tester slows down one thread at a time. The lock is now held from the check to the death line.
+- **A slow end**: each philosopher slept in one go, without seeing that it was over. `./philo 2 300 100 4000` went on for 3.9 s after the death. They now sleep in slices of 10 ms at most.
+- **An exit status of 0** for zero philosophers or zero meals, in spite of the error message. It is now 3.
+
+The lost margin and the exit status were wrong in the bonus too, and are fixed there as well.
+
+**Result.** With 200 philosophers and a 10 ms margin, the log going through a pipe, someone died in 16 runs out of 56 before, and in none after. The stricter codexion-fairy passes without a warning on both parts: 162 tests and 6 Valgrind runs. One limit remains: in a terminal, `./philo 200 410 200 200 3` still ends in a death on my machine (WSL 2). There, each line is written while the other threads wait for the print lock, which uses up the 10 ms.
+
 ## Resources
 
 * [POSIX Threads Programming (pthreads)](https://computing.llnl.gov/tutorials/pthreads/)
@@ -97,4 +111,4 @@ AI tools were used for generating ideas for documentation layout, reviewing the 
 - Formatting the README and structuring the documentation to comply with subject requirements.
 - Reviewing performance updates and writing concise, normalized git commit messages.
 - Providing brief explanations of standard functions such as `gettimeofday`, `pthread_mutex_init`, and `sem_open`.
-- After the evaluation, in the bonus and in `ft_atol_s`: analysing the failures found by codexion-fairy, measuring them over repeated runs, and drafting the *After evaluation* section above.
+- After the evaluation, in both parts: analysing the failures found by codexion-fairy, measuring them over repeated runs, and drafting the *After evaluation* section above.

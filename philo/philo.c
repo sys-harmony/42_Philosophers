@@ -12,6 +12,9 @@
 
 #include "philo.h"
 
+/* Half of the spare time to think lets the neighbours eat first: less starves
+ * them at an odd table when the sleep is short. At an even one, a sleep as long
+ * as a meal is enough for that: more would only use up the margin. */
 static int	ft_parse_input(t_data *data, char *argv[])
 {
 	data->philo_nbr = ft_atol_s(argv[1]);
@@ -26,8 +29,9 @@ static int	ft_parse_input(t_data *data, char *argv[])
 				"positive integers or zero\n", 2));
 	if (!argv[5])
 		data->max_meals = -1;
-	data->think_time
-		= (data->time_to_die - data->time_to_eat - data->time_to_sleep) / 3;
+	if (data->philo_nbr % 2 || data->time_to_sleep < data->time_to_eat)
+		data->think_time = (data->time_to_die - data->time_to_eat
+				- data->time_to_sleep) / 2;
 	if (!data->philo_nbr || !data->max_meals)
 		return (ft_error("philo: simulation cannot proceed with zero "
 				"philosophers or a maximum meal count of zero\n", 3));
@@ -96,24 +100,15 @@ int	main(int argc, char *argv[])
 {
 	t_data	data;
 	int		exit_code;
-	int		ret;
 
 	if (argc < 5 || argc > 6)
 		return (ft_error("Usage : ./philo number_of_philosophers "
 				"time_to_die time_to_eat time_to_sleep "
 				"[number_of_times_each_philosopher_must_eat]\n", 2));
 	data = (t_data){0};
-	exit_code = EXIT_SUCCESS;
-	ret = ft_parse_input(&data, argv);
-	if (ret == 2)
-		exit_code = 2;
-	else if (!ret)
-	{
-		if (ft_init_data(&data))
-			exit_code = EXIT_FAILURE;
-		else if (ft_sim(&data))
-			exit_code = EXIT_FAILURE;
-	}
+	exit_code = ft_parse_input(&data, argv);
+	if (!exit_code && (ft_init_data(&data) || ft_sim(&data)))
+		exit_code = EXIT_FAILURE;
 	ft_cleanup(&data);
 	return (exit_code);
 }

@@ -60,6 +60,8 @@ void	ft_write_state(t_ps state, t_philo *philo)
 	pthread_mutex_unlock(&philo->data->write_mutex);
 }
 
+/* The philosopher's lock is held from the check to the death line: they
+ * cannot start eating in between, then be declared dead. */
 static long	ft_fed_or_dead(t_philo *philo)
 {
 	long	current_time;
@@ -69,17 +71,14 @@ static long	ft_fed_or_dead(t_philo *philo)
 	pthread_mutex_lock(&philo->mutex);
 	last_meal_time = philo->last_meal_time;
 	is_full = philo->is_full;
-	pthread_mutex_unlock(&philo->mutex);
 	current_time = ft_get_time(MS, philo->data);
-	if (ft_sim_is_over(philo->data))
-		return (0);
-	if (current_time - last_meal_time >= philo->data->time_to_die / 1e3
-		&& !is_full)
+	if (!ft_sim_is_over(philo->data) && !is_full
+		&& current_time - last_meal_time >= philo->data->time_to_die / 1e3)
 	{
 		ft_mutex_set(&philo->data->state_mutex, &philo->data->end_sim, 1);
 		ft_write_state(DIED, philo);
-		return (0);
 	}
+	pthread_mutex_unlock(&philo->mutex);
 	return (is_full);
 }
 

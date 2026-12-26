@@ -63,6 +63,7 @@ long	ft_get_time(t_tc time_code, t_data *data)
 	return (0);
 }
 
+/* Slices of 10 ms at most: the end of the simulation is seen soon after it. */
 void	ft_usleep(long sleep_time, t_data *data)
 {
 	const long	start_time = ft_get_time(US, data);
@@ -76,8 +77,9 @@ void	ft_usleep(long sleep_time, t_data *data)
 		remaining_time = end_time - current_time;
 		if (ft_sim_is_over(data) || remaining_time <= 0)
 			break ;
-		else if (remaining_time > 500)
-			usleep(remaining_time - 500);
+		if (remaining_time > 10000)
+			remaining_time = 10000;
+		usleep(remaining_time);
 	}
 }
 
