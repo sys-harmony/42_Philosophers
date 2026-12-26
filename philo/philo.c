@@ -12,8 +12,9 @@
 
 #include "philo.h"
 
-/* Time to think lets the neighbours eat first. At an even table, a sleep as
- * long as a meal is enough for that: more would only use up the margin. */
+/* Half of the spare time to think lets the neighbours eat first: less starves
+ * them at an odd table when the sleep is short. At an even one, a sleep as long
+ * as a meal is enough for that: more would only use up the margin. */
 static int	ft_parse_input(t_data *data, char *argv[])
 {
 	data->philo_nbr = ft_atol_s(argv[1]);
@@ -30,7 +31,7 @@ static int	ft_parse_input(t_data *data, char *argv[])
 		data->max_meals = -1;
 	if (data->philo_nbr % 2 || data->time_to_sleep < data->time_to_eat)
 		data->think_time = (data->time_to_die - data->time_to_eat
-				- data->time_to_sleep) / 3;
+				- data->time_to_sleep) / 2;
 	if (!data->philo_nbr || !data->max_meals)
 		return (ft_error("philo: simulation cannot proceed with zero "
 				"philosophers or a maximum meal count of zero\n", 3));
